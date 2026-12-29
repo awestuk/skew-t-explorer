@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Skew-T Explorer · Cloud Lab</title>
+<style>
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,FONT) format('woff2');font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#192f45;font:14px Inter,system-ui,sans-serif;--ink:#192f45;--dim:#587085;--line:#d8e2e8;--teal:#00766f;--red:#d84736;--green:#008365;--purple:#7952cc;--gap:clamp(14px,1.6vw,24px)}
+button,select,input,textarea{color:inherit;font:inherit}button,select{cursor:pointer;font-weight:580;background:white;border:1px solid var(--line);border-radius:9px;min-height:39px;display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:0 14px;letter-spacing:-.17px;white-space:nowrap}
+button:hover,select:hover{border-color:#88a9b5;background:#f3f9fa}button:active{transform:translateY(1px)}button:disabled{opacity:.5;pointer-events:none}button.primary{background:#00736c;color:white;border-color:transparent}button.primary:hover{background:#005d57}
+button.plain{border:0;background:transparent;padding:0 6px}button.plain:hover{background:#deeff1}button.square{padding:0;width:37px}
+:focus-visible{outline:3px solid #03b8ba;outline-offset:2px}
+[hidden]{display:none!important}
+svg{flex:none;vertical-align:middle}
+.wrap{width:min(1560px,94%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.row,.split,.actions,nav,header .wrap{display:flex;align-items:center;gap:12px}
+.split,header .wrap{justify-content:space-between}
+header .wrap{height:78px}
+.brand{font-weight:690;font-size:23px;letter-spacing:-.95px;gap:11px}
+.brand span{font-size:11px;letter-spacing:1.9px;font-weight:700;color:#08786d;display:block;margin-bottom:3px}
+.logo{height:44px;width:44px;border-radius:13px;display:grid;place-items:center;background:#083f4b;color:white;box-shadow:0 2px 4px #05314c15}
+.switch{display:inline-flex;background:#eaf0f3;padding:3px;border-radius:9px}
+.switch button{border:none;min-height:30px;background:none;color:var(--dim);border-radius:6px;font-size:13px;padding:0 12px}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #152e421f;color:var(--ink)}
+.top{padding:19px 0;gap:13px;flex-wrap:wrap}
+#profileName{font-size:17px;min-height:40px;max-width:min(42vw,360px);font-weight:650;padding:0 34px 0 13px;appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 14 14'%3E%3Cpath stroke='%23103456' stroke-width='1.5' d='m2 5 5 5 5-5'/%3E%3C/svg%3E") right 11px center no-repeat}
+#source,.muted{font-size:13px;color:var(--dim)}
+.controls{margin-left:auto;gap:9px}
+.card{border:1px solid var(--line);background:white;border-radius:16px;box-shadow:0 2px 5px #16334805;overflow:hidden}
+#panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:16px}
+.paneHead{height:54px;padding:0 19px;gap:6px}
+.paneHead b{font-size:16px;font-weight:650;letter-spacing:-.4px}
+.legend{display:flex;gap:13px;align-items:center;font-size:12px;font-weight:550}
+.legend span,.legend label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:16px;border-top:3px solid var(--red);border-radius:2px}
+.legend span+span i{border-color:var(--green)}
+.legend label{cursor:pointer}.legend input{accent-color:var(--purple);width:14px;height:14px;margin:0}
+#view{min-height:30px;font-size:12px;padding:0 8px}
+#viewMode{min-height:30px;font-size:12px;padding:0 8px}
+.board{height:clamp(350px,46vh,630px);position:relative;overflow:hidden;touch-action:none;cursor:ns-resize}
+.board canvas{width:100%;height:100%;display:block}
+#landscape{background:#68a5d2}
+#plane{width:clamp(80px,7.7vw,130px);position:absolute;left:55%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 2px #07193333);pointer-events:none}
+#cross{width:100%;position:absolute;border-top:1.5px dashed white;box-shadow:0 .7px 1px #0a324d75;pointer-events:none}
+#cross b{position:absolute;top:0;right:13px;transform:translateY(-50%);background:#112f47f2;color:white;padding:6px 10px;font-size:13px;font-weight:620;white-space:nowrap;border-radius:7px;box-shadow:0 1px 2px #1234}
+#skyLabels div{position:absolute;left:12px;background:#103650d9;padding:6px 10px;max-width:42%;color:white;font-size:12px;line-height:1.4;font-weight:530;transform:translateY(-50%);border-radius:7px;pointer-events:none}
+#skyLabels div:after{content:'';position:absolute;left:100%;width:24px;border-top:1px solid white;top:50%}
+#station{margin-top:14px;padding:16px 21px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#play{background:var(--teal);border:none;width:41px;height:41px;min-width:41px;padding:0;color:white;border-radius:50%}
+#scrub{flex:1.55;display:grid;grid-template-columns:41px 1fr;gap:13px;align-items:center;min-width:215px}
+#scrub label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;font-size:12px;color:#4a6378;font-weight:530}
+#scrub output{font-weight:700;font-size:14px;color:#1c3a50}
+#slider{width:100%;margin:0;accent-color:var(--teal);cursor:pointer}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr) 1.21fr;flex:4}
+.metric{padding-left:clamp(14px,2vw,35px);border-left:1px solid var(--line);font-size:12px;font-weight:500;color:#546c80;white-space:nowrap}
+.metric b{display:block;font-size:clamp(15px,1.24vw,21px);margin-top:5px;letter-spacing:-.45px;font-weight:620;color:#1b3349;font-variant-numeric:tabular-nums}
+#temperature b{color:var(--red)}#dewpoint b{color:var(--green)}
+h1,h2,h3,p{margin:0}
+h2{font-size:20px;letter-spacing:-.65px;font-weight:670}
+h3{font-size:16px;letter-spacing:-.4px;font-weight:630}
+p{line-height:1.58;color:#415d72;font-size:14px;text-wrap:pretty}
+#explain{padding:22px 0 13px}
+#explain h2{font-size:19px}
+#explain button{font-size:13px;min-height:29px;color:var(--teal)}
+#insights{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.learn{display:block;white-space:normal;text-align:left;padding:15px 18px 18px;border-radius:13px;line-height:1.5;align-content:start}
+.learn .row{gap:9px;margin-bottom:7px;font-size:15px;font-weight:650}
+.learn .row svg:last-child{margin-left:auto;color:#8096a8}
+.learn p{font-size:13px;font-weight:440;letter-spacing:0}
+.learn.chosen{border-color:#64aaab;background:#f6fffd}
+.learn .ico{display:grid;place-items:center;color:var(--teal);background:#e0f4ef;border-radius:9px;width:30px;height:30px;flex-shrink:0}
+.learn .ico svg:last-child{color:inherit;margin:auto}
+.learn:nth-child(2) .ico{background:#fbefdf;color:#aa6d24}
+.learn:nth-child(3) .ico{background:#e9effc;color:#456cca}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#5f7385;padding:16px 0 25px}
+footer button{min-height:28px;color:var(--teal);font-size:12px}
+#warning{color:#8e5218;padding-top:10px;font-size:13px}
+dialog{width:min(650px,94vw);padding:0;border:none;border-radius:18px;color:var(--ink);max-height:92svh;box-shadow:0 23px 88px #0e263549}
+dialog::backdrop{background:#10273d77;backdrop-filter:blur(4px)}
+#dialogHead{position:sticky;top:0;background:white;border-bottom:1px solid var(--line);padding:14px 20px;z-index:4}
+#content{padding:19px 22px 24px}
+#content p+p,#content p+h3,#content .actions{margin-top:14px}
+#content h3+p{margin-top:6px}
+#content a{color:#00736d}
+.actions{flex-wrap:wrap;gap:8px}
+#content .error{color:#a03420;font-size:13px;margin:9px 0}
+#content input:not([type=file]),textarea{border-radius:7px;border:1px solid #bdcdd6;padding:8px;min-width:0;background:white}
+textarea{font:13px/1.55 ui-monospace,monospace;width:100%;resize:vertical;margin:12px 0 0;white-space:pre;tab-size:5;background:#f7fafb}
+#content label{font-weight:560;font-size:13px}
+#content button{font-size:13px}
+#content .note{font-size:12px;margin:10px 0}
+#popup.wide{width:min(1080px,96vw)}
+#drop{border:1.5px dashed #7caaa9;padding:27px 15px;text-align:center;background:#f1faf9;border-radius:14px;margin-bottom:16px;display:grid;justify-items:center;gap:10px}
+#drop.over{background:#cbe9e6}
+#digitise{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px}
+#photo{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+#sourceImage{border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:66vh;background:#edf3f6}
+#digitise input{width:65px}
+#traceGrid{max-height:250px;overflow:auto}
+#content .traceRows{display:grid;grid-template-columns:repeat(3,1fr) 28px;gap:4px;align-items:center;padding:2px 0;font-size:12px}
+#content .traceRows input{width:100%;padding:5px;font-size:12px}
+#question{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:10px;background:linear-gradient(150deg,#153454,#16485a);padding:6%;cursor:default;color:white}
+#question button{white-space:normal;text-align:left;min-height:36px;padding:7px 12px;width:100%;justify-content:start;font-size:13px}
+#question p{color:#cae5f2}
+#question h2{font-size:21px}
+#feedback{padding:13px 17px;border-radius:10px;margin:14px 0;background:#d6f1eb;color:#065d58;line-height:1.55}
+#learnMode[aria-pressed=true]{background:#e6f4f2;border-color:#99c7c3;color:#00736c}
+#levelText{max-width:62%;font-size:13px;color:#476478}
+@media(max-width:1160px){.paneHead{padding:0 13px}.legend{gap:8px;font-size:11px}.paneHead b{font-size:14px}.legend i{width:10px}.learn{padding:13px}#station{padding:14px;gap:14px}.metric{padding-left:13px}}
+@media(max-width:990px){.wrap{width:96%}#panes{gap:10px}.legend{gap:6px}.paneHead b{font-size:13px}.legend i{width:7px}.paneHead{padding:0 8px}#metrics{width:100%;flex:auto}.metric:first-child{border:0;padding:0}#insights{grid-template-columns:1fr 1fr}.top .muted,#source{display:none}.controls{gap:5px}.legend label{font-size:0}.legend label:after{content:'Parcel';font-size:11px}.learn:nth-child(3){grid-column:span 2}}
+@media(max-width:800px){.wrap{width:94%}.brand{font-size:19px}.brand span{font-size:9px}.logo{width:36px;height:36px}.brand{gap:8px}header .wrap{height:67px}nav{gap:6px}.switch button{min-height:27px;padding:0 9px}nav>button,.controls button{min-height:34px;font-size:12px;padding:0 10px}nav>button span{display:none}
+#panes{grid-template-columns:1fr}.paneHead{padding:0 13px;height:44px}.board{height:clamp(284px,41vh,420px)}#landscape{height:clamp(234px,33vh,355px)}
+#chartPane{order:1}#profileName{font-size:14px;max-width:70vw;height:35px;min-height:35px}
+.top{padding:12px 0;gap:8px}#digitise{grid-template-columns:1fr}#sourceImage{max-height:45svh}#content{padding:16px}#question{padding:14px;gap:6px}#question h2{font-size:17px}#question p{font-size:12px}.legend{font-size:11px}.paneHead b{font-size:14px}.metric b{font-size:14px}.metric{font-size:11px}#metrics{gap:5px}
+#levelText{max-width:55%;font-size:12px}
+}
+@media(max-width:580px){
+#insights{grid-template-columns:1fr}.learn:nth-child(3){grid-column:auto}.metric{padding-left:6px;font-size:10.5px}#metrics{grid-template-columns:repeat(3,1fr);row-gap:13px}.metric:nth-child(4){padding-left:0;border:0}.controls{width:100%;display:flex;justify-content:space-between}.controls button{flex:auto}.top{gap:8px}#profileName{width:100%;max-width:100%}.brand{font-size:16px;letter-spacing:-.55px}.brand span{font-size:9px}#help{padding:0 5px}#import{font-size:0;gap:0}.switch button{font-size:12px;padding:0 7px}.paneHead{padding:0 9px}#explain h2{font-size:16px}#explain button{font-size:12px}#explain{padding:15px 0 10px}.legend label{gap:3px}.legend{gap:6px}#levelText{font-size:11px}#readoutHead{max-width:42%}
+}
+@media(max-width:380px){.logo{display:none}.legend{gap:4px;font-size:10px}.paneHead b{font-size:12px}.controls button{padding:0 6px;gap:4px}.legend i{width:5px}.paneHead{padding:0 7px}#skyLabels div{font-size:10px}.actions button{padding:0 9px}}
+#live{color:#006e67;background:#ecf9f6;border-color:#bcddd8}
+#live:hover{background:#d4f1eb}
+#match{margin-bottom:12px;padding:13px 16px}
+#match .row{flex-wrap:wrap;gap:7px 13px}
+#jumpMatch{margin-left:auto;min-height:25px;font-size:12px;color:#006e68}#values{font-size:13px;margin-top:9px;font-variant-numeric:tabular-nums}#values b{font-weight:600}#match small{font-size:12px;color:#4c687b}
+#match p{font-size:13px;line-height:1.5;color:#143d4b;font-weight:550;padding:7px 0 3px}
+#provider{font-size:12px;margin-top:9px}#provider a{color:var(--teal)}
+.search{margin:12px 0}.search input{flex:1}.livecard{margin:10px 0 0;background:#f2f6f7;padding:14px;border-radius:10px}
+.livecard select{max-width:100%;font-size:13px}
+#times,#sites{width:100%}
+#results{display:grid;gap:4px}#results button{white-space:normal;text-align:left;justify-content:start}
+@media(max-width:990px){#source{display:block;font-size:11px;order:3}}
+@media(max-width:670px){#live svg{display:none}#live{padding:0 7px}.brand{font-size:15px}.logo{display:none}.top{gap:7px}#source{margin-left:auto}#profileName{font-size:13px}}
+@media(max-width:379px){nav{gap:3px}.brand{font-size:13px}#live{font-size:11px;padding:0 5px}.switch button{font-size:11px;padding:0 5px}#import{padding:0 6px}#help{padding:0 3px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="row brand"><div class="logo" id="logo"></div><div><span>CLOUD LAB</span>Skew-T Explorer</div></div>
+<nav><div class="switch"><button id="feet" aria-pressed="true">ft</button><button id="metres" aria-pressed="false">m</button></div><button class="plain" id="help" title="Reading guide" aria-label="Reading guide" data-icon="book"><span>Reading guide</span></button><button id="live" data-icon="radio">Live data</button><button class="primary" id="import" title="Import sounding" aria-label="Import sounding" data-icon="upload">Import sounding</button></nav></div></header>
+<main class="wrap">
+<div class="row top"><select id="profileName" aria-label="Choose a sounding"></select><span id="source"></span>
+<div class="row controls"><button id="edit" data-icon="edit">Edit data</button><button id="learnMode" aria-pressed="false" data-icon="eye">Quiz me</button><button id="viewMode" data-icon="expand">Full profile</button></div></div>
+<div id="match" class="card" hidden><div class="row"><div class="switch" id="mSwitch"></div><small id="mTime"></small><button id="jumpMatch" class="plain"></button></div><div class="row" id="values"></div><p id="deltas"></p><small>Solid lines and sky show the selected profile. Faint dashed red and green show the other profile. Compare at equal pressure. A balloon drifts as it climbs.</small></div><div id="panes">
+<section class="card" id="chartPane"><div class="split paneHead"><b>Skew-T log-P</b><div class="legend"><span><i></i>Temperature</span><span><i></i>Dew point</span><label><input id="parcel" type="checkbox" checked>Lifted parcel</label></div></div>
+<div class="board" id="plotBox" tabindex="0" role="slider" aria-label="Explore sounding height" aria-orientation="vertical"><canvas id="plot"></canvas></div></section>
+<section class="card"><div class="split paneHead"><b>Expected sky</b><span id="levelText"></span><button class="plain square" aria-label="Pause sky animation" title="Pause sky animation" id="pause"></button></div>
+<div class="board" id="landscape" tabindex="0" role="slider" aria-label="Drag the aircraft up or down" aria-orientation="vertical"><canvas id="sky"></canvas>
+<div id="skyLabels"></div><div id="cross"><b id="flightLevel"></b></div>
+<svg id="plane" viewBox="0 0 160 65" aria-hidden="true">
+<defs><linearGradient id="bodyPaint" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".67" stop-color="#fffaf1"/><stop offset="1" stop-color="#9faebc"/></linearGradient></defs>
+<g stroke-linejoin="round" stroke="#20354a" stroke-width="1.25">
+<path d="M15 36 8 10 15 9 32 32" fill="#da4933"/><path d="M11 22 21 21 24 25 12 27Z" fill="#fff" stroke="none"/>
+<path d="M11 35 68 25 75 17 Q94 9 105 17L114 26 138 30 143 35 141 41 113 43 Q94 49 79 44L12 39Z" fill="url(#bodyPaint)"/>
+<path d="M12 35 78 32 138 33 142 37 71 37Z" fill="#de442e" stroke="none"/>
+<path d="M103 18 112 26 99 26 96 17ZM91 18 94 26 76 26 79 19Z" fill="#315878"/>
+<path d="M69 13 124 12 121 16 82 19 39 17Z" fill="#fefdf2"/><path d="M39 17 50 16 70 14 68 13Z" fill="#f65836"/>
+<path d="M59 18 91 42 M92 44 84 54 M121 42 126 54" fill="none" stroke-width="2"/>
+<path d="M4 32 25 30 34 33 14 35Z" fill="#f04031"/>
+<path d="M142 33Q153 36 142 39Z" fill="#f24730"/><ellipse cx="145" cy="36" rx="2.6" ry="22" stroke="#33405477" fill="#29486356"/>
+<g fill="#233244"><circle cx="84" cy="55" r="5"/><circle cx="126" cy="54" r="4"/></g></g></svg>
+<div id="question" hidden></div></div></section></div>
+<section id="station" class="card"><div id="scrub"><button id="play" aria-label="Play ascent" title="Play ascent"></button><label>Height AGL<output id="readHeight"></output><input id="slider" type="range" min="0" step="1" aria-label="Height above ground"></label></div><div id="metrics"></div></section>
+<p id="provider" hidden></p><div id="warning" hidden></div><div id="feedback" hidden></div>
+<section id="notes"><div class="split" id="explain"><h2>What the sounding tells us</h2><button id="more" class="plain">All findings</button></div><div id="insights"></div></section>
+<footer><span>For learning only. Never use this simulator for flight planning.</span><button class="plain" id="method">Method &amp; limits</button></footer>
+</main>
+<dialog id="popup" aria-labelledby="title"><div class="split" id="dialogHead"><h2 id="title"></h2><button class="plain square" id="close" data-icon="close" aria-label="Close"></button></div><div id="content"></div></dialog>
+<script>
+const assets=IMAGES;
+/*CODE*/
+</script></body></html>
