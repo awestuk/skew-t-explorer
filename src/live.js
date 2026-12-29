@@ -87,6 +87,7 @@ async function model(site, valid = null, init = null) {
       spd = field('wind_speed_' + b),
       dir = field('wind_direction_' + b);
     if (t == null || d == null || p == null) return;
+    if (spd == null || dir == null) spd = dir = null;
     list.push({ p, t, d: Math.min(t, d), spd, dir });
   }
   add(first, true);
@@ -373,7 +374,7 @@ function comparePanel() {
   let { o, m, lead } = pair;
   let target = keyLevel(o, m);
   $('jumpMatch').hidden = !target;
-  $('jumpMatch').textContent = 'Compare moisture at ' + P(target) + ' →';
+  $('jumpMatch').textContent = 'Compare dew points at ' + P(target) + ' →';
   $('jumpMatch').onclick = () => {
     if (hide) $('learnMode').click();
     locate(sample(target, 'p').z);
@@ -464,12 +465,12 @@ function moistureMessage(obs, mod, delta) {
     b = mod.t - mod.d;
   let why =
     Math.abs(delta) < 0.5
-      ? 'Both suggest similar moisture.'
+      ? 'The two dew point gaps are similar.'
       : Math.min(a, b) > 5
-        ? 'Both still show dry air.'
+        ? 'Both show a sizeable gap from saturation over liquid water.'
         : Math.max(a, b) < 2
           ? 'Both are close to saturation.'
-          : (delta > 0 ? 'The balloon' : 'GFS') + ' suggests a greater chance of cloud here.';
+          : (delta > 0 ? 'The balloon' : 'GFS') + ' has the smaller temperature–dew point gap.';
   return 'Dew point gap ' + deg(a) + ' observed, ' + deg(b) + ' forecast. ' + why;
 }
 $('live').onclick = live;

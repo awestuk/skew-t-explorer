@@ -317,11 +317,12 @@ function sky() {
       dx = v ? (t * v * 0.00075) % 1.5 : 0;
     if (b.steep) {
       let x0 = W * (0.55 + 0.11 * Math.sin((dx * Math.PI * 2) / 1.5));
-      if (b.rain) rain(c, x0, W * 0.47, bottom, H, false, t);
+      if (b.rain || b.virga)
+        rain(c, x0, W * 0.47, bottom, b.virga ? bottom + (B - bottom) * 0.73 : H, b.virga, t);
       puff(1, W * 0.97, bottom, W * 0.42, depth * 0.47, 0.93);
       puff(0, W * 0.07, bottom, W * 0.44, 0.63 * depth, 0.97);
       puff(1, W * 0.38, bottom, W * 0.21, 0.35 * depth, 0.92);
-      puff(b.rain ? 3 : 0, x0, bottom, Math.min(W * 0.92, depth * (b.rain ? 1.66 : 2.8)), depth);
+      puff(b.tower ? 2 : 0, x0, bottom, Math.min(W * 0.92, depth * (b.tower ? 1.66 : 2.8)), depth);
     } else {
       if (b.rain || b.virga)
         rain(c, W * 0.5, W * 1.5, bottom, b.virga ? bottom + (B - bottom) * 0.73 : H, b.virga, t);
@@ -389,7 +390,7 @@ function labels() {
   for (let b of bands) {
     items.push([
       b.base,
-      b.fog ? 'Surface fog' : b.base === 0 ? 'Moist at ground' : 'Base ≈ ' + alt(b.base),
+      b.fog ? 'Fog possible' : b.base === 0 ? 'Moist at ground' : 'Base ≈ ' + alt(b.base),
     ]);
     if (!b.open) items.push([b.top, 'Top ≈ ' + alt(b.top)]);
   }

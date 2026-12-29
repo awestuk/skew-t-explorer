@@ -232,7 +232,7 @@ function interp(a, b, r) {
     q = lerp(a.q, b.q, r);
   let dir = null,
     spd = null;
-  if (a.spd != null && b.spd != null) {
+  if (a.spd != null && b.spd != null && a.dir != null && b.dir != null) {
     let ra = (a.dir * Math.PI) / 180,
       rb = (b.dir * Math.PI) / 180,
       u = lerp(Math.sin(ra) * a.spd, Math.sin(rb) * b.spd, r),
@@ -299,18 +299,20 @@ function analyse() {
     if (!i) continue;
     let dz = b.z - a.z;
     if (a.z < 5000) maxGap = Math.max(maxGap, dz);
-    if (b.t > a.t && a.z < 8500) {
+    if (b.t > a.t && (a.z < 8500 || inversions.at(-1)?.top === a.z)) {
       let prev = inversions.at(-1);
       if (prev && prev.top === a.z) {
         prev.top = b.z;
         prev.delta += b.t - a.t;
       } else inversions.push({ base: a.z, top: b.z, delta: b.t - a.t });
     }
-    if (a.t * b.t < 0 || (a.t === 0 && b.t !== 0)) zeros.push(lerp(a.z, b.z, a.t / (a.t - b.t)));
+    // Count an isothermal stretch at 0°C once, including the lowest sample.
+    if (i === 1 && a.t === 0) zeros.push(a.z);
+    if (a.t * b.t < 0 || (b.t === 0 && a.t !== 0)) zeros.push(lerp(a.z, b.z, a.t / (a.t - b.t)));
     let n = Math.ceil(dz / 30);
     for (let j = i > 1 ? 1 : 0; j <= n; j++) data.push(interp(a, b, j / n));
   }
-  if (rows.at(-1).t === 0) zeros.push(rows.at(-1).z);
+
   inversions = inversions.filter((v) => v.delta >= 0.7);
   lcl = plcl < rows.at(-1).p ? null : sample(plcl, 'p').z;
   let last = null;
@@ -337,7 +339,7 @@ function analyse() {
       b.base < lcl + 700 &&
       (low.t - hi.t) / depth > 0.005
     );
-    b.fog = b.base < 40 && g.t - g.d < 0.6 && depth < 700;
+    b.fog = b.base === 0 && g.t - g.d < 0.6 && depth < 700;
     b.kind = b.fog
       ? 'Fog or low stratus'
       : b.steep
@@ -347,12 +349,14 @@ function analyse() {
         : depth > 2300
           ? 'Thick cloud layer'
           : mid.t < -32
-            ? 'High ice cloud'
+            ? 'Very cold cloud'
             : b.base > 2000
               ? 'Mid-level cloud'
               : 'Layer cloud';
     b.virga = !!(b.dry && depth > 800);
     b.rain = depth > 2100 && !b.dry;
+    // A moist layer alone gives no evidence of spreading at a stable storm top.
+    b.tower = b.steep && depth > 3200;
     b.open = b.top >= data.at(-1).z - 1;
   }
   warning = maxGap > 1250 ? 'Sparse levels below 5 km. Thin layers can be missed.' : '';

@@ -12,7 +12,7 @@ function validProfile(r) {
       a.t < -110 ||
       a.t > 65 ||
       a.d < -135 ||
-      a.d > a.t + 0.05 ||
+      a.d > a.t ||
       es(a.t) > a.p * 0.7
     )
       throw Error(

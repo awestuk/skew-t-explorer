@@ -56,3 +56,17 @@ test('CSV round trip and invalid dew point', () => {
   assert.deepEqual(parseText(csv(r)).list, r);
   assert.throws(() => parseText('1000 18 19\n900 10 9\n800 5 0'), /dew point/);
 });
+test('Report the first point of a freezing plateau once and keep distinct zero levels', () => {
+  const sounding = (temps) => run(temps.map((t, i) => ({ t, d: t - 5, p: 1000 - i * 50 })));
+  assert.equal(sounding([2, 0, 0, -1, 0, 1, -2]).zeros.length, 3);
+  assert.deepEqual(sounding([0, 0, 0]).zeros, [0]);
+  assert.equal(sounding([2, 0, 0, -4]).zeros[0], sounding([2, 0, -2, -4]).zeros[0]);
+});
+test('CSV input does not silently produce above-saturation liquid RH', () => {
+  assert.throws(() => parseText('1000 15 15.01\n900 10 8\n800 5 0'), /dew point/);
+});
+test('A deep humid layer is not by itself evidence of deep convection', () => {
+  const { bands } = run([1000, 900, 800, 700, 600].map((p, i) => ({ p, t: 12 - i, d: 11.9 - i })));
+  assert.ok(bands[0].rain);
+  assert.equal(bands[0].tower, false);
+});
