@@ -362,3 +362,11 @@ function analyse() {
   warning = maxGap > 1250 ? 'Sparse levels below 5 km. Thin layers can be missed.' : '';
   if (g.p < 850) warning += ' The lowest row is treated as ground. Check that the surface is included.';
 }
+
+// A sounding suggests vertical development. It cannot establish a mature
+// spreading anvil. Stop at the last columnar stage, even for very deep layers.
+function soundingStage(band, aspect) {
+  const depth = band.top - band.base;
+  const stage = band.tower ? 256 + (depth - 3200) / 38 : 64 + depth * 0.06;
+  return clamp(Math.max(stage, aspect * 490), 24, 324);
+}

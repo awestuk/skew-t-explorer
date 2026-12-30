@@ -1,6 +1,6 @@
 # Skew-T Explorer
 
-[Open Skew-T Explorer](https://awestuk.github.io/skew-t-explorer/) · [Cloud Lab](https://github.com/awestuk/cloud-lab)
+[Open Skew-T Explorer](https://awestuk.github.io/skew-t-explorer/) · [Cloud Lab](https://awestuk.github.io/cloud-lab/) · [Updraft](https://awestuk.github.io/updraft/)
 
 Drag the little aircraft up through the sky to see how temperature, dew point and wind change with height. Follow the same pressure level on a Skew-T diagram and see where the profile suggests cloud, an inversion or a freezing level.
 
@@ -39,7 +39,7 @@ p,t,td,dir,kt
 
 - Balloon profiles and the bundled station catalogue come from [NOAA NCEI IGRA](https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive). The catalogue is a snapshot. Some stations may have no recent complete ascent.
 - The app uses [Open-Meteo](https://open-meteo.com/) GFS [forecast](https://open-meteo.com/en/docs) and [single run](https://open-meteo.com/en/docs/single-runs-api) data, with location search via Open-Meteo and [GeoNames](https://www.geonames.org/). Data are adapted for display, unit conversion and interpolation under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The public endpoints are intended here for personal, non-commercial learning.
-- The landscape and cloud sprites come from [Cloud Lab](https://github.com/awestuk/cloud-lab). Inter is bundled under the [SIL Open Font License](assets/inter/LICENSE).
+- The landscape and cloud sprites come from [Cloud Lab](https://awestuk.github.io/cloud-lab/) · [Updraft](https://awestuk.github.io/updraft/). Inter is bundled under the [SIL Open Font License](assets/inter/LICENSE).
 
 Imported files are processed in your browser. Live searches send place names or coordinates to Open-Meteo and station requests to NOAA. No sign-in or API keys are required.
 
@@ -52,3 +52,10 @@ npm test
 ```
 
 This rebuilds the standalone page and runs the offline tests. To build only, run `npm run build`. Edit files in `src/`, `assets/` or `data/`, then commit the rebuilt `index.html` with your changes. GitHub Pages serves the root of the main branch.
+
+
+## How the sky is drawn
+
+The sky uses Updraft’s pre-rendered volumes and 11 broad cloud decks. The main cloud spans the estimated base and top on the sounding. Smaller turrets evolve beneath that top. The renderer stops short of the anvil stages because a deep moist layer alone cannot confirm a mature storm. The clouds are illustrations of the profile, not observations of the local sky.
+
+The offline page blends neighbouring renders made from three-dimensional density fields with internal shadows. To rebuild those images after changing `scripts/volume.cpp`, install a C++17 compiler and libwebp, then run `node scripts/render-sky.cjs` and `npm test`. You can pass include and library search paths to the render script with `-I` and `-L`.

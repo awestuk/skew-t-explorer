@@ -1,4 +1,3 @@
-const imgs = assets.map((src) => Object.assign(new Image(), { src }));
 let skyTime = 0,
   moving = !matchMedia('(prefers-reduced-motion:reduce)').matches,
   hide = false,
@@ -298,15 +297,6 @@ function sky() {
   c.fillRect(0, 0, W, H);
   let h = (H - B) / 0.18;
   c.drawImage(land, 0, H - h, W, h);
-  function puff(n, X, Y, w, h, a = 1) {
-    let im = imgs[n];
-    if (!im.naturalWidth || h < 1) return;
-    c.globalAlpha = clamp(a);
-    let f = n === 5 ? 1.92 : n === 1 ? 1.38 : n === 0 ? 1.34 : 1.21;
-    let off = (0.102 * im.width * 0.5) / im.height;
-    c.drawImage(im, X - w / 2, Y - h * f * (1 - off), w, h * f);
-    c.globalAlpha = 1;
-  }
   for (let i = bands.length - 1; i >= 0; i--) {
     let b = bands[i],
       bottom = skyY(b.base),
@@ -317,19 +307,31 @@ function sky() {
       dx = v ? (t * v * 0.00075) % 1.5 : 0;
     if (b.steep) {
       let x0 = W * (0.55 + 0.11 * Math.sin((dx * Math.PI * 2) / 1.5));
+      // The diagnosis sets both boundaries. The full-height cell touches the
+      // sounding top, with younger neighbours sharing its condensation level.
+      const age = soundingStage(b, depth / W);
+      const patch = depth / age;
       if (b.rain || b.virga)
-        rain(c, x0, W * 0.47, bottom, b.virga ? bottom + (B - bottom) * 0.73 : H, b.virga, t);
-      puff(1, W * 0.97, bottom, W * 0.42, depth * 0.47, 0.93);
-      puff(0, W * 0.07, bottom, W * 0.44, 0.63 * depth, 0.97);
-      puff(1, W * 0.38, bottom, W * 0.21, 0.35 * depth, 0.92);
-      puff(b.tower ? 2 : 0, x0, bottom, Math.min(W * 0.92, depth * (b.tower ? 1.66 : 2.8)), depth);
+        rain(
+          c,
+          x0,
+          Math.min(W * 0.43, patch * 402),
+          bottom,
+          b.virga ? bottom + (B - bottom) * 0.73 : H,
+          b.virga,
+          t,
+        );
+      const smaller = Math.min(patch * 0.72, W / 1100);
+      // Let nearby turrets build and fade beneath the diagnosed upper limit.
+      const young = age * (0.46 + 0.21 * Math.sin(t * 0.38 + i));
+      skyVolumes.cell(c, i + '-right', W * 0.97, bottom, age * 0.59, smaller, 0.89);
+      skyVolumes.cell(c, i + '-left', W * 0.055, bottom, age * 0.82, smaller, 0.94);
+      skyVolumes.cell(c, i + '-young', x0 - W * 0.26, bottom, young, smaller * 0.84, 0.84);
+      skyVolumes.cell(c, i + '-main', x0, bottom, age, patch);
     } else {
       if (b.rain || b.virga)
         rain(c, W * 0.5, W * 1.5, bottom, b.virga ? bottom + (B - bottom) * 0.73 : H, b.virga, t);
-      for (let j = 0; j < 7; j++) {
-        let X = W * (((dx * 0.45 + j * 0.36) % 2) - 0.5);
-        puff(5, X, bottom + depth * 0.075 * Math.sin(13 * j), W * 1.42, Math.max(10, depth), 0.92);
-      }
+      skyVolumes.bank(c, i + '-bank', W, bottom, depth, dx / 1.5, b.fog ? 0.56 : b.rain ? 0.99 : 0.91);
       if (b.fog) {
         c.fillStyle = grad(c, 0, top - 10, H, ['#edf0f200', '#f1f2f6ff', '#c2d4df93']);
         c.fillRect(0, top - 10, W, H);
@@ -345,14 +347,22 @@ function rain(c, x, w, y, b, virga, time) {
   let d = b - y;
   if (d < 2) return;
   seed = 726;
-  for (let j = 0; j < 240; j++) {
-    let X = x + (random() - 0.5) * w,
-      Y = y + d * (virga ? 0.45 + random() * 0.55 : 1);
-    c.strokeStyle = grad(c, 0, y, Y, ['#36497458', '#6f869c2e', virga ? '#829dad00' : '#829dad41']);
-    c.lineWidth = 1 + random() * 4;
+  for (let j = 0; j < (virga ? 540 : 280); j++) {
+    let f = random() - 0.5,
+      X = x + f * w,
+      Y = y + d * (virga ? 0.55 + random() * 0.28 + 0.16 * Math.cos(37 * f + time * 0.26) : 1);
+    const lean = Math.min(36, 0.32 * (Y - y)) * (1 + 0.2 * Math.sin(f * 23));
+    c.strokeStyle = grad(
+      c,
+      0,
+      y,
+      Y,
+      virga ? ['#384e762f', '#5575921a', '#829dad00'] : ['#36497446', '#6f869c2e', '#829dad41'],
+    );
+    c.lineWidth = 0.6 + random() * (virga ? 3 : 4);
     c.beginPath();
     c.moveTo(X, y - 3);
-    c.quadraticCurveTo(X + 1, y + d * 0.3, X + 25, Y);
+    c.quadraticCurveTo(X + 1, y + d * 0.3, X + lean, Y);
     c.stroke();
   }
   if (virga) return;
